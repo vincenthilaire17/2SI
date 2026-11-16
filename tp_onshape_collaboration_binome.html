@@ -2010,6 +2010,19 @@
             localStorage.setItem('tp_onshape_steps', JSON.stringify(state));
         }
 
+        function openModal(src) {
+            document.getElementById('modalImg').src = src;
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
         window.onload = function() {
             try {
                 const savedParams = JSON.parse(localStorage.getItem('tp_onshape_params'));
@@ -2035,5 +2048,13 @@
             updateProgress();
         };
     </script>
+
+    <!-- Visionneuse Modale Plein Écran -->
+    <div class="modal-overlay" id="imageModal" onclick="closeModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <img id="modalImg" src="" alt="Plan agrandi">
+        </div>
+    </div>
 </body>
 </html>
