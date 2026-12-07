@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP micro:bit — Du capteur à la liaison radio (2h30)</title>
+    <style>
+        :root {
+            --primary: #1a56db;
+            --primary-dark: #1e429f;
+            --primary-light: #ebf5ff;
+            --secondary: #0e9f6e;
+            --secondary-light: #def7ec;
+            --accent: #d97706;
+            --accent-light: #fef3c7;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --text-main: #1f2937;
+            --text-muted: #64748b;
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --border: #cbd5e1;
+            --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            --font-mono: 'Consolas', 'Courier New', monospace;
+
+            /* Couleurs officielles des menus MakeCode */
+            --mc-base: #1e90ff;
+            --mc-entree: #d400d4;
+            --mc-musique: #e63022;
+            --mc-led: #5c2d91;
+            --mc-radio: #e3008c;
+            --mc-boucles: #00aa00;
+            --mc-logique: #00a4a6;
+            --mc-variables: #dc143c;
+            --mc-maths: #9400d3;
+            --mc-fonctions: #3455db;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.65;
+            padding-bottom: 70px;
+        }
+
+        /* En-tête */
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%);
+            color: white;
+            padding: 32px 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-container {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title p {
+            font-size: 1.02rem;
+            opacity: 0.92;
+            margin-top: 6px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-time {
+            background: #fbbf24;
+            color: #1e293b;
+            border-color: #f59e0b;
+        }
+
+        /* Barre de navigation rapide */
+        nav.quick-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 10px 20px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            align-items: center;
+        }
+
+        .nav-inner a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-inner a:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .progress-pill {
+            margin-left: auto;
+            background: var(--secondary-light);
+            color: #065f46;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* Conteneur principal */
+        main {
+            max-width: 1120px;
+            margin: 28px auto 0;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        /* Cartes de section */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 26px 28px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .section-header h2 {
+            font-size: 1.42rem;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time-tag {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        h3 {
+            font-size: 1.12rem;
+            color: #0f172a;
+            margin: 18px 0 10px;
+        }
+
+        p {
+            margin-bottom: 10px;
+        }
+
+        ul, ol {
+            margin: 8px 0 14px 22px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        a {
+            color: var(--primary);
+        }
+
+        /* Encadrés pédagogiques */
+        .callout {
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            border-left: 5px solid;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .callout-info {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .callout-tip {
+            background: var(--secondary-light);
+            border-color: var(--secondary);
+        }
+
+        .callout-warn {
+            background: var(--accent-light);
+            border-color: var(--accent);
+        }
+
+        .callout-danger {
+            background: var(--danger-light);
+            border-color: var(--danger);
+        }
+
+        /* Pilules de blocs MakeCode */
+        .block {
+            display: inline-block;
+            font-family: var(--font-sans);
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #ffffff;
+            padding: 2px 9px;
+            border-radius: 6px;
+            vertical-align: middle;
+            margin: 1px 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+        }
+        .b-base { background: var(--mc-base); }
+        .b-entree { background: var(--mc-entree); }
+        .b-led { background: var(--mc-led); }
+        .b-radio { background: var(--mc-radio); }
+        .b-boucles { background: var(--mc-boucles); }
+        .b-logique { background: var(--mc-logique); }
+        .b-variables { background: var(--mc-variables); }
+        .b-maths { background: var(--mc-maths); }
+        .b-fonctions { background: var(--mc-fonctions); }
+
+        code {
+            font-family: var(--font-mono);
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        /* Grille d'images de présentation */
+        .media-grid {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 20px;
+            align-items: center;
+            margin: 16px 0;
+        }
+
+        .figure-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .figure-box img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .figure-box.menu-img img {
+            max-height: 360px;
+            width: auto;
+        }
+
+        .figure-caption {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        /* Missions */
+        .mission {
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin: 16px 0;
+            background: #fcfdff;
+        }
+
+        .mission.radio-defi {
+            border-left-color: var(--mc-radio);
+            background: #fffafc;
+        }
+
+        .mission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mission-title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .mission-ref {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .done-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--secondary);
+            background: var(--secondary-light);
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .done-check input {
+            accent-color: var(--secondary);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        /* Tableau Entrées / Sorties */
+        table.io-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 0.95rem;
+        }
+
+        table.io-table th,
+        table.io-table td {
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        table.io-table th {
+            background: #f8fafc;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        table.io-table th.center,
+        table.io-table td.center {
+            text-align: center;
+            width: 170px;
+        }
+
+        table.io-table input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .row-ok { background: #ecfdf5; }
+        .row-err { background: #fef2f2; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        #io-feedback {
+            margin-top: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        /* Schéma SVG niveau à bulle */
+        .svg-wrapper {
+            margin: 16px 0;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            overflow-x: auto;
+        }
+
+        /* Grille des défis radio */
+        .stars {
+            color: #f59e0b;
+            letter-spacing: 1px;
+        }
+
+        /* Notes enseignant */
+        details.teacher-notes {
+            background: #f8fafc;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+
+        details.teacher-notes summary {
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        details.teacher-notes[open] summary {
+            margin-bottom: 12px;
+            color: var(--primary-dark);
+        }
+
+        /* Responsive */
+        @media (max-width: 780px) {
+            .media-grid {
+                grid-template-columns: 1fr;
+            }
+            .card {
+                padding: 20px 16px;
+            }
+        }
+
+        /* Impression PDF */
+        @media print {
+            body {
+                background: white;
+                padding-bottom: 0;
+                font-size: 11pt;
+            }
+            nav.quick-nav, .btn, #io-feedback, .done-check {
+                display: none !important;
+            }
+            header {
+                background: #1e3a8a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 18px;
+            }
+            .card, .mission {
+                box-shadow: none;
+                break-inside: avoid;
+            }
+            .block {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <div class="header-title">
+            <h1>TP : Mission micro:bit — Du capteur à la liaison radio</h1>
+            <p>Programmation d'une vraie carte BBC micro:bit en blocs sur Microsoft MakeCode</p>
+        </div>
+        <div class="badges">
+            <span class="badge badge-time">⏱ Durée : 2h30</span>
+            <span class="badge">🧩 100 % Blocs</span>
+            <span class="badge">📡 Défis Radio en équipe</span>
+        </div>
+    </div>
+</header>
+
+<nav class="quick-nav" aria-label="Navigation du TP">
+    <div class="nav-inner">
+        <a href="#prep">Préparation</a>
+        <a href="#p1">1. Entrées/Sorties</a>
+        <a href="#p2">2. Tests &amp; Capteurs</a>
+        <a href="#p3">3. Boucles &amp; Variables</a>
+        <a href="#p4">4. Fonctions</a>
+        <a href="#p5">5. Défis Radio</a>
+        <a href="#bilan">Bilan</a>
+        <span class="progress-pill" id="progress-pill">Missions : 0 / 8</span>
+    </div>
+</nav>
+
+<main>
+    <!-- OBJECTIFS & PRÉPARATION -->
+    <section class="card" id="prep">
+        <div class="section-header">
+            <h2>🔧 Préparation : Découvrir la carte et MakeCode</h2>
+            <span class="time-tag">10 min</span>
+        </div>
+
+        <div class="callout callout-info">
+            <div class="callout-title">🎯 Objectifs du TP</div>
+            À la fin de cette séance, tu sauras :
+            <ol>
+                <li>Distinguer les <strong>entrées</strong> (capteurs) et les <strong>sorties</strong> (actionneurs) d'un microcontrôleur.</li>
+                <li>Utiliser des <strong>tests</strong> (<span class="block b-logique">si ... alors ... sinon</span>) pour réagir à l'environnement.</li>
+                <li>Utiliser des <strong>boucles</strong> et des <strong>variables</strong> pour automatiser des tâches et mémoriser des données.</li>
+                <li>Structurer ton programme avec des <strong>fonctions sans paramètre</strong> et <strong>avec paramètre(s)</strong>.</li>
+                <li>Faire communiquer plusieurs cartes micro:bit entre elles grâce à la <strong>liaison radio</strong>.</li>
+            </ol>
+        </div>
+
+        <p>Ouvre <a href="https://makecode.microbit.org/" target="_blank" rel="noopener">Microsoft MakeCode for micro:bit</a>, clique sur <strong>Nouveau projet</strong> et nomme-le <code>TP_Microbit_Prenom</code>.</p>
+
+        <div class="media-grid">
+            <div class="figure-box">
+                <img src="img/microbit_carte.jpg" alt="Schéma annoté des faces avant et arrière de la carte BBC micro:bit">
+                <div class="figure-caption">Anatomie de la carte BBC micro:bit (faces avant et arrière)</div>
+            </div>
+            <div class="figure-box menu-img">
+                <img src="img/makecode_menus.png" alt="Menu latéral des catégories de blocs dans MakeCode en français">
+                <div class="figure-caption">Catégories de blocs MakeCode (les Fonctions sont dans « Avancé »)</div>
+            </div>
+        </div>
+
+        <div class="callout callout-tip">
+            <div class="callout-title">💡 Transférer ton programme sur la vraie carte</div>
+            <ol>
+                <li>Branche la carte micro:bit en USB sur l'ordinateur.</li>
+                <li>Dans MakeCode, clique sur les <code>...</code> à côté du bouton <strong>Télécharger</strong> → <strong>Connecter l'appareil</strong>.</li>
+                <li>Une fois appairée, chaque clic sur <strong>Télécharger</strong> envoie directement ton programme dans la carte ! <em>(Sinon, glisse-dépose le fichier <code>.hex</code> dans le lecteur <code>MICROBIT</code>).</em></li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- PARTIE 1 -->
+    <section class="card" id="p1">
+        <div class="section-header">
+            <h2>1. Entrées vs Sorties</h2>
+            <span class="time-tag">20 min</span>
+        </div>
+
+        <p>Un système embarqué fonctionne toujours selon la chaîne : <strong>Acquérir (Entrées) → Traiter (Programme) → Agir (Sorties)</strong>.</p>
+
+        <h3>Activité 1.1 — Qui fait quoi ? (5 min)</h3>
+        <p>Coche pour chaque élément de la carte s'il s'agit d'une <strong>Entrée</strong> (capteur qui envoie une information au processeur), d'une <strong>Sortie</strong> (actionneur qui agit sur l'extérieur), ou <strong>des deux</strong> :</p>
+
+        <table class="io-table" id="io-table">
+            <thead>
+                <tr>
+                    <th>Élément de la carte micro:bit</th>
+                    <th class="center">Entrée (Capteur)</th>
+                    <th class="center">Sortie (Actionneur)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr data-in="1" data-out="0">
+                    <td>Boutons A et B</td>
+                    <td class="center"><input type="checkbox" aria-label="Boutons A et B Entrée"></td>
+                    <td class="center"><input type="checkbox" aria-label="Boutons A et B Sortie"></td>
+                </tr>
+                <tr data-in="1" data-out="0">
+                    <td>Accéléromètre (mouvement / inclinaison)</td>
+                    <td class="center"><input type="checkbox" aria-label="Accéléromètre Entrée"></td>
+                    <td class="center"><input type="checkbox" aria-label="Accéléromètre Sortie"></td>
+                </tr>
+                <tr data-in="1" data-out="0">
+                    <td>Capteur de température (dans le processeur)</td>
+                    <td class="center"><input type="checkbox" aria-label="Température Entrée"></td>
+                    <td class="center"><input type="checkbox" aria-label="Température Sortie"></td>
+                </tr>
+                <tr data-in="1" data-out="1">
+                    <td>Matrice de 25 LEDs <em>(Attention au piège !)</em></td>
+                    <td class="center"><input type="checkbox" aria-label="LEDs Entrée"></td>
+                    <td class="center"><input type="checkbox" aria-label="LEDs Sortie"></td>
+                </tr>
+                <tr data-in="1" data-out="1">
+                    <td>Antenne Radio / Bluetooth</td>
+                    <td class="center"><input type="checkbox" aria-label="Radio Entrée"></td>
+                    <td class="center"><input type="checkbox" aria-label="Radio Sortie"></td>
+                </tr>
+                <tr data-in="0" data-out="1">
+                    <td>Haut-parleur <em>(micro:bit V2 uniquement)</em></td>
+                    <td class="center"><input type="checkbox" aria-label="Haut-parleur Entrée"></td>
+                    <td class="center"><input type="checkbox" aria-label="Haut-parleur Sortie"></td>
+                </tr>
+            </tbody>
+        </table>
+        <button class="btn" type="button" onclick="checkIOTable()">✔ Vérifier mes réponses</button>
+        <div id="io-feedback"></div>
+
+        <div class="mission">
+            <div class="mission-header">
+                <div class="mission-title">Mission 1 — « Le badge animé »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="m1"> Terminée</label>
+            </div>
+            <div class="mission-ref">Inspiré de <a href="https://microbit.org/projects/make-it-code-it/beating-heart/" target="_blank" rel="noopener">Beating Heart</a> &amp; <a href="https://microbit.org/projects/make-it-code-it/emotion-badge/" target="_blank" rel="noopener">Emotion Badge</a> (microbit.org)</div>
+            <ol>
+                <li>Dans <span class="block b-base">au démarrage</span>, affiche une petite animation (un animal qui bouge ou un cœur qui bat) en alternant deux blocs <span class="block b-base">montrer les LEDs</span> séparés par une <span class="block b-base">pause (ms)</span>.</li>
+                <li>Dans <span class="block b-entree">lorsque le bouton A est pressé</span>, affiche un visage content.</li>
+                <li>Dans <span class="block b-entree">lorsque le bouton B est pressé</span>, affiche un visage triste.</li>
+                <li>Dans <span class="block b-entree">lorsque le bouton A+B est pressé</span>, utilise <span class="block b-base">effacer l'écran</span>.</li>
+            </ol>
+            <p><strong>Teste sur ta vraie carte</strong> avant de passer à la Partie 2.</p>
+        </div>
+    </section>
+
+    <!-- PARTIE 2 -->
+    <section class="card" id="p2">
+        <div class="section-header">
+            <h2>2. Prendre des décisions : Les Tests et les Capteurs</h2>
+            <span class="time-tag">30 min</span>
+        </div>
+
+        <p>Pour que la carte adapte son comportement à son environnement, on utilise les structures conditionnelles <span class="block b-logique">si ... alors ... sinon</span> (clique sur le bouton <strong>+</strong> en bas du bloc pour ajouter des <code>sinon si</code>).</p>
+
+        <div class="mission">
+            <div class="mission-header">
+                <div class="mission-title">Mission 2 — « La veilleuse intelligente »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="m2"> Terminée</label>
+            </div>
+            <div class="mission-ref">Inspiré de <a href="https://microbit.org/projects/make-it-code-it/nightlight/" target="_blank" rel="noopener">Nightlight</a> (microbit.org)</div>
+            <p>On souhaite fabriquer une lampe automatique qui s'allume toute seule quand il fait sombre et s'éteint en plein jour.</p>
+            <ol>
+                <li>Dans <span class="block b-base">toujours</span>, lis le capteur <span class="block b-entree">niveau d'intensité lumineuse</span> (valeur de <code>0</code> = noir complet à <code>255</code> = très lumineux).</li>
+                <li><strong>Version 1 (2 états) :</strong> <strong>Si</strong> la luminosité est inférieure à <code>50</code>, allume tout l'écran (ou affiche une ampoule/lune). <strong>Sinon</strong>, efface l'écran.</li>
+                <li><strong>Expérimente :</strong> couvre la matrice avec ta main puis expose-la à la lumière de la salle. Ajuste le seuil <code>50</code> si besoin.</li>
+                <li><strong>Version 2 (Réflexion — 3 états) :</strong> ajoute un <code>sinon si</code> pour créer un mode <em>pénombre</em> :
+                    <ul>
+                        <li>Très sombre (<code>&lt; 40</code>) → tout l'écran allumé.</li>
+                        <li>Pénombre (entre <code>40</code> et <code>120</code>) → petit carré au centre uniquement.</li>
+                        <li>Lumineux (<code>&gt; 120</code>) → écran éteint.</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="mission">
+            <div class="mission-header">
+                <div class="mission-title">Mission 3 — « Le niveau à bulle numérique »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="m3"> Terminée</label>
+            </div>
+            <p>On transforme la carte en niveau à bulle : un pixel lumineux se déplace sur la ligne centrale (<code>y = 2</code>) selon l'inclinaison gauche-droite de la carte.</p>
+            <ul>
+                <li><strong>Entrée :</strong> <span class="block b-entree">accélération (mg) x</span> (à plat ≈ <code>0</code> ; penchée à gauche : négatif jusqu'à <code>-1023</code> ; penchée à droite : positif jusqu'à <code>+1023</code>).</li>
+                <li><strong>Sortie :</strong> <span class="block b-led">allumer x ... y ...</span> (les colonnes vont de <code>x = 0</code> à gauche à <code>x = 4</code> à droite).</li>
+            </ul>
+
+            <div class="svg-wrapper">
+                <svg viewBox="0 0 760 115" width="100%" style="max-width: 740px; display: block; margin: 0 auto;" role="img" aria-label="Intervalles d'accélération x pour placer le pixel de x=0 à x=4">
+                    <rect x="20" y="16" width="136" height="36" rx="4" fill="#0e9f6e"/>
+                    <rect x="160" y="16" width="136" height="36" rx="4" fill="#0d9488"/>
+                    <rect x="300" y="16" width="160" height="36" rx="4" fill="#1a56db"/>
+                    <rect x="464" y="16" width="136" height="36" rx="4" fill="#1d4ed8"/>
+                    <rect x="604" y="16" width="136" height="36" rx="4" fill="#1e3a8a"/>
+
+                    <g fill="#ffffff" font-family="Segoe UI, sans-serif" font-weight="700" font-size="15" text-anchor="middle">
+                        <text x="88" y="39">x = 0</text>
+                        <text x="228" y="39">x = 1</text>
+                        <text x="380" y="39">x = 2 (à plat)</text>
+                        <text x="532" y="39">x = 3</text>
+                        <text x="672" y="39">x = 4</text>
+                    </g>
+
+                    <!-- Axe -->
+                    <line x1="15" y1="68" x2="735" y2="68" stroke="#334155" stroke-width="3"/>
+                    <polygon points="735,61 750,68 735,75" fill="#334155"/>
+
+                    <!-- Graduations -->
+                    <g stroke="#334155" stroke-width="2">
+                        <line x1="158" y1="60" x2="158" y2="76"/>
+                        <line x1="298" y1="60" x2="298" y2="76"/>
+                        <line x1="380" y1="62" x2="380" y2="74"/>
+                        <line x1="462" y1="60" x2="462" y2="76"/>
+                        <line x1="602" y1="60" x2="602" y2="76"/>
+                    </g>
+
+                    <g fill="#1e293b" font-family="Consolas, monospace" font-weight="700" font-size="14" text-anchor="middle">
+                        <text x="158" y="96">-450</text>
+                        <text x="298" y="96">-150</text>
+                        <text x="380" y="96">0</text>
+                        <text x="462" y="96">+150</text>
+                        <text x="602" y="96">+450</text>
+                        <text x="712" y="98" font-family="Segoe UI, sans-serif" font-size="13" fill="#475569">acc_x (mg)</text>
+                    </g>
+                </svg>
+            </div>
+
+            <ol>
+                <li>Dans <span class="block b-base">toujours</span>, programme les 5 zones avec <span class="block b-logique">si / sinon si / sinon</span> pour allumer la bonne LED sur la ligne <code>y = 2</code>.</li>
+                <li><strong>Réflexion :</strong> que se passe-t-il si tu oublies le bloc <span class="block b-base">effacer l'écran</span> ? Où dois-tu le placer pour que la bille ne laisse pas de traînée ?</li>
+                <li><em>Bonus :</em> passe en <strong>2D</strong> en ajoutant <span class="block b-entree">accélération (mg) y</span> pour faire rouler la bille sur tout l'écran !</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- PARTIE 3 -->
+    <section class="card" id="p3">
+        <div class="section-header">
+            <h2>3. Automatiser : Les Boucles et les Variables</h2>
+            <span class="time-tag">30 min</span>
+        </div>
+
+        <div class="mission">
+            <div class="mission-header">
+                <div class="mission-title">Mission 4 — « Le chenillard K2000 &amp; le balayage d'écran »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="m4"> Terminée</label>
+            </div>
+            <p>Allumer 25 LEDs une par une sans boucle demanderait 50 blocs ! Utilisons le menu <span class="block b-boucles">Boucles</span>.</p>
+            <ol>
+                <li><strong>Aller simple :</strong> dans <span class="block b-base">toujours</span>, utilise <span class="block b-boucles">pour index de 0 à 4 faire</span> pour allumer la LED <code>(x = index, y = 0)</code>, faire une pause de <code>150 ms</code>, puis l'éteindre (<span class="block b-led">éteindre x ... y ...</span>).</li>
+                <li><strong>Défi réflexion (l'aller-retour) :</strong> dans MakeCode, la boucle <code>pour index de 0 à 4</code> ne sait compter que dans l'ordre <strong>croissant</strong>. Comment ajouter une deuxième boucle <code>pour index de 0 à 4</code> et un bloc <span class="block b-maths">Maths</span> pour revenir de droite à gauche (<code>4, 3, 2, 1, 0</code>) ?
+                    <div class="callout callout-warn" style="margin-top:8px;">
+                        <strong>Indice :</strong> quelle opération simple transforme <code>0 → 4</code>, <code>1 → 3</code>, <code>2 → 2</code>, <code>3 → 1</code> et <code>4 → 0</code> ?
+                    </div>
+                </li>
+                <li><strong>Balayage complet (boucles imbriquées) :</strong> imbrique deux boucles <code>pour</code> (une pour <code>y</code> de 0 à 4, une pour <code>x</code> de 0 à 4) afin d'allumer les 25 LEDs de l'écran une par une, puis tout effacer.</li>
+            </ol>
+        </div>
+
+        <div class="mission">
+            <div class="mission-header">
+                <div class="mission-title">Mission 5 — « Le podomètre intelligent »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="m5"> Terminée</label>
+            </div>
+            <div class="mission-ref">Inspiré de <a href="https://microbit.org/projects/make-it-code-it/step-counter/" target="_blank" rel="noopener">Step Counter</a> (microbit.org)</div>
+            <p>Une <strong>variable</strong> (<span class="block b-variables">Variables</span>) est une boîte mémoire qui stocke une valeur évolutive.</p>
+            <ol>
+                <li>Crée une variable <code>pas</code>. Dans <span class="block b-base">au démarrage</span>, initialise <span class="block b-variables">définir pas à 0</span>.</li>
+                <li>Dans <span class="block b-entree">lorsque secouer</span>, ajoute <span class="block b-variables">modifier pas de 1</span>.</li>
+                <li>Bouton <strong>A</strong> : affiche la valeur de <code>pas</code> (<span class="block b-base">montrer nombre</span>).</li>
+                <li>Bouton <strong>A+B</strong> : remets <code>pas</code> à <code>0</code> et affiche une icône de confirmation.</li>
+                <li><strong>Défi réflexion (objectif atteint) :</strong> fixe un objectif de <strong>10 pas</strong> (pratique pour tester en classe). Dès que <code>pas</code> atteint <code>10</code>, affiche une icône de victoire et <strong>empêche</strong> le compteur d'augmenter davantage même si on continue de secouer.</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- PARTIE 4 -->
+    <section class="card" id="p4">
+        <div class="section-header">
+            <h2>4. Structurer son code : Les Fonctions (sans et avec paramètres)</h2>
+            <span class="time-tag">30 min</span>
+        </div>
+
+        <p>Ouvre le menu <strong>Avancé</strong> → <span class="block b-fonctions">Fonctions</span> → <strong>Créer une fonction...</strong>. Une fonction regroupe des instructions sous un nom clair pour éviter les copier-coller.</p>
+
+        <div class="mission">
+            <div class="mission-header">
+                <div class="mission-title">Mission 6 — Fonction SANS paramètre : « L'alerte visuelle »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="m6"> Terminée</label>
+            </div>
+            <ol>
+                <li>Crée une fonction nommée <code>alerte</code> (sans paramètre).</li>
+                <li>À l'intérieur, place une boucle <span class="block b-boucles">répéter 3 fois</span> qui fait clignoter une <strong>croix</strong> (afficher croix → pause 200 ms → effacer écran → pause 200 ms).</li>
+                <li>Appelle <span class="block b-fonctions">appeler alerte</span> dans <strong>deux situations différentes</strong> :
+                    <ul>
+                        <li>Lorsque le <strong>bouton B</strong> est pressé (test manuel).</li>
+                        <li>Dans <span class="block b-base">toujours</span>, si <span class="block b-entree">température (°C)</span> dépasse <code>28 °C</code> <em>(pose ton doigt sur le processeur au dos de la carte pour la réchauffer !)</em>.</li>
+                    </ul>
+                </li>
+            </ol>
+            <p><strong>Question :</strong> si tu veux faire clignoter l'alerte 5 fois au lieu de 3, à combien d'endroits dois-tu modifier ton code ?</p>
+        </div>
+
+        <div class="mission">
+            <div class="mission-header">
+                <div class="mission-title">Mission 7 — Fonction AVEC paramètres : « Le scanner laser &amp; la jauge »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="m7"> Terminée</label>
+            </div>
+            <p>Un <strong>paramètre</strong> permet de transmettre une valeur à une fonction pour qu'elle s'adapte automatiquement.</p>
+            <ol>
+                <li><strong>Avec 1 paramètre :</strong> crée une fonction <code>allumerLigne</code> et clique sur <strong>Nombre</strong> pour ajouter un paramètre nommé <code>numLigne</code>.
+                    <ul>
+                        <li>À l'intérieur : boucle <code>pour index de 0 à 4</code> qui allume la LED <code>(x = index, y = numLigne)</code> avec une pause de <code>100 ms</code>.</li>
+                        <li>Appelle ensuite <code>allumerLigne(0)</code>, <code>allumerLigne(2)</code>, puis <code>allumerLigne(4)</code>.</li>
+                    </ul>
+                </li>
+                <li><strong>Avec 2 paramètres (Réflexion) :</strong> crée <code>scannerLigne</code> avec deux paramètres : <code>numLigne</code> et <code>vitesse</code> (durée de la pause en ms). Teste avec <code>scannerLigne(0, 50)</code> puis <code>scannerLigne(4, 300)</code>.</li>
+                <li><strong>Préparation aux défis finaux — La fonction <code>jauge(niveau)</code> :</strong> crée une fonction <code>jauge</code> prenant un paramètre <code>niveau</code> (de <code>0</code> à <code>5</code>) qui efface l'écran puis allume <code>niveau</code> lignes complètes en partant du <strong>bas</strong> de l'écran (ligne <code>y = 4</code> pour <code>niveau = 1</code>, jusqu'à tout l'écran pour <code>niveau = 5</code>).</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- PARTIE 5 -->
+    <section class="card" id="p5">
+        <div class="section-header">
+            <h2>5. Défis finaux en équipe : La Liaison Radio !</h2>
+            <span class="time-tag">40 min</span>
+        </div>
+
+        <p>Travaillez en <strong>binôme</strong> ou par <strong>groupe de 3–4</strong> avec vos vraies cartes micro:bit !</p>
+
+        <div class="callout callout-danger">
+            <div class="callout-title">📡 Les 3 règles d'or de la Radio (menu <span class="block b-radio">Radio</span>)</div>
+            <ol>
+                <li><strong>Un groupe unique par équipe :</strong> dans <span class="block b-base">au démarrage</span>, place <span class="block b-radio">radio définir le groupe X</span> (choisissez votre numéro de table entre 1 et 255). Sinon, vous recevrez les messages de toute la classe !</li>
+                <li><strong>Émettre :</strong> utilise <span class="block b-radio">radio envoyer un nombre ...</span> ou <span class="block b-radio">radio envoyer une chaîne "..."</span>.</li>
+                <li><strong>Recevoir :</strong> utilise l'événement <span class="block b-radio">quand la radio reçoit (receivedNumber)</span> ou <code>(receivedString)</code>.</li>
+            </ol>
+        </div>
+
+        <p>Choisissez <strong>au moins un défi</strong> ci-dessous (et enchaînez avec le suivant si vous terminez avant la fin !).</p>
+
+        <div class="mission radio-defi">
+            <div class="mission-header">
+                <div class="mission-title"><span class="stars">★☆☆</span> Défi A (En binôme) : « Le Canard Téléporteur »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="d1"> Relevé !</label>
+            </div>
+            <div class="mission-ref">Inspiré de <a href="https://microbit.org/projects/make-it-code-it/teleporting-duck/" target="_blank" rel="noopener">Teleporting Duck</a> (microbit.org)</div>
+            <p><strong>Principe :</strong> un canard vit sur l'écran d'une seule des deux cartes. Quand son propriétaire secoue sa micro:bit, le canard disparaît et se téléporte instantanément sur la carte du voisin !</p>
+            <ul>
+                <li>Les <strong>deux cartes</strong> doivent avoir exactement le <strong>même programme</strong>.</li>
+                <li><strong>Contrainte anti-clonage :</strong> si un joueur secoue sa carte alors qu'il n'a <strong>pas</strong> le canard, rien ne doit se passer ! <em>(Indice : utilise une variable <code>aLeCanard</code> valant <code>1</code> ou <code>0</code>, et le bouton A+B pour faire apparaître le premier canard au départ).</em></li>
+                <li><em>Bonus :</em> ajoute une fonction <code>animationDepart()</code> qui fait clignoter le canard avant sa téléportation.</li>
+            </ul>
+        </div>
+
+        <div class="mission radio-defi">
+            <div class="mission-header">
+                <div class="mission-title"><span class="stars">★★☆</span> Défi B (À 2, 3 ou 4) : « La Patate Chaude »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="d2"> Relevé !</label>
+            </div>
+            <div class="mission-ref">Inspiré de <em>Tele-potato</em> (MakeCode / microbit.org)</div>
+            <p><strong>Principe :</strong> une bombe à retardement passe de carte en carte. Le joueur qui la tient quand le chrono atteint <code>0</code> a perdu !</p>
+            <ol>
+                <li><strong>Démarrer (Bouton A+B) :</strong> place un nombre aléatoire entre <code>10</code> et <code>20</code> dans une variable <code>chrono</code> (<span class="block b-maths">choisir au hasard de 10 à 20</span>).</li>
+                <li><strong>Tant que <code>chrono &gt; 0</code></strong> (dans <span class="block b-base">toujours</span>) : affiche une icône de bombe, attends <code>1000 ms</code>, diminue <code>chrono</code> de <code>1</code>. Si <code>chrono</code> atteint <code>0</code> → <strong>BOOM !</strong> Appelle ta fonction <span class="block b-fonctions">alerte</span>, affiche une tête de mort, et mets <code>chrono</code> à <code>-1</code>.</li>
+                <li><strong>Passer la patate (Secouer) :</strong> <strong>si</strong> <code>chrono &gt; 0</code>, envoie <code>chrono</code> par radio, mets ton propre <code>chrono</code> à <code>-1</code> et efface ton écran.</li>
+                <li><strong>Recevoir la patate :</strong> dans <span class="block b-radio">quand la radio reçoit receivedNumber</span>, fixe <code>chrono</code> à <code>receivedNumber</code>.</li>
+            </ol>
+            <div class="callout callout-warn">
+                <strong>Défi réflexion à 3 ou 4 joueurs :</strong> dans un même groupe radio, tout le monde reçoit le message ! Comment attribuer un numéro à chaque joueur et tirer un destinataire au hasard pour que la patate n'arrive que chez <strong>un seul</strong> joueur ?
+            </div>
+        </div>
+
+        <div class="mission radio-defi">
+            <div class="mission-header">
+                <div class="mission-title"><span class="stars">★★★</span> Défi C (En binôme) : « Chasse au trésor : Chaud ou Froid ? »</div>
+                <label class="done-check"><input type="checkbox" class="mission-cb" data-id="d3"> Relevé !</label>
+            </div>
+            <div class="mission-ref">Inspiré de <em>Hot or Cold / Treasure Hunt</em> (microbit.org)</div>
+            <p><strong>Principe :</strong> un élève cache sa carte micro:bit (alimentée par piles ou USB) dans la salle. L'autre doit la retrouver uniquement grâce à son détecteur radio !</p>
+            <ol>
+                <li><strong>Programme 1 — La Balise (le trésor caché) :</strong>
+                    <ul>
+                        <li><span class="block b-base">au démarrage</span> : définir le groupe radio + régler la puissance au minimum (<span class="block b-radio">radio régler la puissance d'émission 1</span> ou <code>2</code>, dans <em>Radio → Plus</em>) pour pouvoir jouer à l'échelle de la salle.</li>
+                        <li><span class="block b-base">toujours</span> : envoyer le nombre <code>1</code> toutes les <code>500 ms</code>.</li>
+                    </ul>
+                </li>
+                <li><strong>Programme 2 — Le Détecteur (le chasseur) :</strong>
+                    <ul>
+                        <li>Dans <span class="block b-radio">quand la radio reçoit receivedNumber</span>, lis la force du signal avec <span class="block b-radio">radio valeur reçue (force du signal)</span> (nombre négatif en dBm : environ <code>-100</code> très loin jusqu'à <code>-45</code> tout près).</li>
+                        <li>Avec des tests <span class="block b-logique">si / sinon si / sinon</span> et ta fonction <span class="block b-fonctions">jauge(niveau)</span> (Mission 7), affiche la proximité :
+                            <code>&lt; -85</code> → <code>jauge(1)</code> (Glacé) ; <code>&lt; -75</code> → <code>jauge(2)</code> ; <code>&lt; -65</code> → <code>jauge(3)</code> ; <code>&lt; -55</code> → <code>jauge(4)</code> ; <code>≥ -55</code> → <code>jauge(5)</code> ou cœur clignotant (Brûlant) !
+                        </li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- BILAN -->
+    <section class="card" id="bilan">
+        <div class="section-header">
+            <h2>✅ Bilan de fin de séance</h2>
+            <span class="time-tag">5 min</span>
+        </div>
+        <p>Avant de ranger le matériel, vérifie que tu sais répondre à ces 4 questions :</p>
+        <ol>
+            <li>Quelle est la différence entre une <strong>entrée</strong> et une <strong>sortie</strong> ? Donne 2 exemples de chaque sur la micro:bit.</li>
+            <li>Pourquoi préfère-t-on une <strong>boucle <code>pour</code></strong> plutôt que de dupliquer des blocs ?</li>
+            <li>Quelle est la différence entre une <strong>fonction sans paramètre</strong> (<code>alerte()</code>) et une <strong>fonction avec paramètre</strong> (<code>jauge(niveau)</code>) ?</li>
+            <li>Pourquoi doit-on absolument configurer un <strong>groupe radio</strong> avant de communiquer ?</li>
+        </ol>
+    </section>
+
+    <!-- NOTES ENSEIGNANT -->
+    <details class="teacher-notes">
+        <summary>📋 Notes pour l'enseignant (Organisation 2h30 &amp; Différenciation)</summary>
+        <ul>
+            <li><strong>Groupes radio :</strong> attribuer dès le début un numéro de groupe égal au numéro d'îlot / binôme (1 à 18) pour éviter toute interférence en Partie 5.</li>
+            <li><strong>Minutage conseillé :</strong> 10 min prise en main + 20 min E/S + 30 min Tests/Capteurs + 30 min Boucles/Variables + 30 min Fonctions + 40 min Défis Radio + 5 min bilan (15 min de marge pour les branchements USB et le dépannage).</li>
+            <li><strong>Différenciation :</strong> les élèves rapides peuvent traiter les bonus (niveau à bulle 2D, <code>jauge(niveau)</code>, Patate chaude à 3+ joueurs avec adressage par ID) pendant que les autres consolident les Missions 1 à 6.</li>
+            <li><strong>Transition vers Python (séance suivante) :</strong> il suffira de cliquer sur l'onglet <strong>Python</strong> en haut de MakeCode pour montrer aux élèves la traduction directe de leurs propres blocs en code texte.</li>
+        </ul>
+    </details>
+</main>
+
+<script>
+    // Vérification interactive du tableau Entrées / Sorties
+    function checkIOTable() {
+        const rows = document.querySelectorAll('#io-table tbody tr');
+        let score = 0;
+        rows.forEach(row => {
+            const cbs = row.querySelectorAll('input[type="checkbox"]');
+            const expectedIn = row.dataset.in === '1';
+            const expectedOut = row.dataset.out === '1';
+            const ok = (cbs[0].checked === expectedIn) && (cbs[1].checked === expectedOut);
+            row.classList.remove('row-ok', 'row-err');
+            row.classList.add(ok ? 'row-ok' : 'row-err');
+            if (ok) score++;
+        });
+        const fb = document.getElementById('io-feedback');
+        if (score === rows.length) {
+            fb.style.color = '#065f46';
+            fb.textContent = '🎉 Bravo ! 6/6 — Tu as bien repéré que les LEDs (affichage + capteur de lumière) et la Radio (émission + réception) sont à la fois des entrées et des sorties !';
+        } else {
+            fb.style.color = '#b91c1c';
+            fb.textContent = `Tu as ${score}/${rows.length} lignes correctes. Indice : deux éléments de la carte sont à la fois Entrée ET Sortie (les LEDs mesurent aussi la lumière, et la Radio émet et reçoit) !`;
+        }
+    }
+
+    // Suivi de progression sauvegardé en localStorage
+    const STORAGE_KEY = 'tp_microbit_2h30_progress';
+    const missionCbs = document.querySelectorAll('.mission-cb');
+    const pill = document.getElementById('progress-pill');
+
+    function updateProgress() {
+        const state = {};
+        let done = 0;
+        missionCbs.forEach(cb => {
+            state[cb.dataset.id] = cb.checked;
+            if (cb.checked) done++;
+        });
+        // On compte les 7 missions + au moins 1 défi radio = 8 jalons
+        const total = 8;
+        const displayDone = Math.min(done, total);
+        pill.textContent = `Progression : ${done} / ${missionCbs.length} validées`;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        missionCbs.forEach(cb => {
+            if (saved[cb.dataset.id]) cb.checked = true;
+        });
+    } catch (e) {}
+
+    missionCbs.forEach(cb => cb.addEventListener('change', updateProgress));
+    updateProgress();
+</script>
+
+</body>
+</html>
